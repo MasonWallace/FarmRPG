@@ -87,6 +87,21 @@ That's the whole change — the grid and the seed picker both read from `CROPS`.
 - [ ] Unit tests over `src/game/engine.ts`
 - [ ] Native builds via EAS (`eas build`)
 
+## Audio assets
+
+- Buy/sell chimes are stored in `assets/sounds/` as `coin_buy.wav` and `coin_sell.wav`.
+- To replace them, drop new WAV files into that folder with the same names.
+- The app uses `expo-av` for playback. If you update the project dependencies, run:
+
+```bash
+npm install
+npm install expo-av
+```
+
+If `expo-av` isn't installed, the app falls back to `expo-speech` text-to-speech for audible feedback.
+
+When adding or replacing audio files, restart the Expo server (`npm start`).
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
