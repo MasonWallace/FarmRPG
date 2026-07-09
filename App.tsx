@@ -1,6 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View, Platform } from "react-native";
+import { Asset } from 'expo-asset';
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 import { CROPS, CROP_LIST, SPROUT_STAGES } from "./src/game/crops";
@@ -63,9 +64,29 @@ function Farm() {
         setDebugMsg(type === 'buy' ? 'Playing buy chime…' : 'Playing sell chime…');
         setTimeout(() => setDebugMsg(null), 1500);
         try {
+            const asset = type === 'buy' ? require('./assets/sounds/coin_buy.wav') : require('./assets/sounds/coin_sell.wav');
+            // Web: use browser Audio API (more reliable for autoplay in web builds)
+            if (Platform.OS === 'web') {
+                try {
+                    const src = (asset as any) as string;
+                    const audio = new window.Audio(src);
+                    audio.volume = 1.0;
+                    audio.play().then(() => {
+                        setDebugMsg('Chime playing');
+                        setTimeout(() => setDebugMsg(null), 1200);
+                    }).catch((err) => {
+                        console.warn('web audio play failed:', err);
+                        setDebugMsg('Web audio play failed');
+                        setTimeout(() => setDebugMsg(null), 2500);
+                    });
+                    return;
+                } catch (we) {
+                    console.warn('web audio path failed:', we);
+                    // fall through to native flow
+                }
+            }
             // @ts-ignore: optional dependency
             const { Audio } = await import('expo-av');
-            const asset = type === 'buy' ? require('./assets/sounds/coin_buy.wav') : require('./assets/sounds/coin_sell.wav');
             // Create and play; pass shouldPlay to start immediately where supported
             const { sound } = await Audio.Sound.createAsync(asset, { shouldPlay: true });
             try {
