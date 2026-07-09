@@ -44,6 +44,7 @@ function Farm() {
     const [showSettings, setShowSettings] = useState(false);
     const [sellAmounts, setSellAmounts] = useState<Record<string, string>>({});
     const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+    const [debugMsg, setDebugMsg] = useState<string | null>(null);
 
     useEffect(() => {
         loadGame().then(setState);
@@ -58,6 +59,9 @@ function Farm() {
     // ./assets/sounds/coin_buy.wav and ./assets/sounds/coin_sell.wav — add your own
     // sound files there for the chime to play.
     const playSound = async (type: 'buy' | 'sell') => {
+        // show quick on-screen indicator for debugging
+        setDebugMsg(type === 'buy' ? 'Playing buy chime…' : 'Playing sell chime…');
+        setTimeout(() => setDebugMsg(null), 1500);
         try {
             // @ts-ignore: optional dependency
             const { Audio } = await import('expo-av');
@@ -69,6 +73,9 @@ function Farm() {
             } catch (e) {
                 // some platforms may reject setVolume; ignore
             }
+            // indicate success briefly
+            setDebugMsg('Chime playing');
+            setTimeout(() => setDebugMsg(null), 1200);
             // Ensure we unload the sound when finished
             sound.setOnPlaybackStatusUpdate((st: any) => {
                 if (st && st.isLoaded && st.didJustFinish) {
@@ -77,6 +84,8 @@ function Farm() {
             });
         } catch (e) {
             console.warn('playSound failed:', e);
+            setDebugMsg('playSound failed — see console');
+            setTimeout(() => setDebugMsg(null), 3000);
             // fallback: try expo-speech to at least speak a short chime word
             try {
                 // @ts-ignore: optional dependency
@@ -85,6 +94,8 @@ function Farm() {
                 else speak('Sold');
             } catch (e2) {
                 console.warn('expo-speech fallback failed:', e2);
+                setDebugMsg('expo-speech fallback failed');
+                setTimeout(() => setDebugMsg(null), 3000);
             }
         }
     };
