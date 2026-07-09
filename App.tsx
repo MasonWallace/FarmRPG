@@ -440,6 +440,12 @@ function Farm() {
         <SafeAreaView style={styles.screen}>
             <StatusBar style="light" />
 
+            {debugMsg && (
+                <View style={styles.debugToast} pointerEvents="none">
+                    <Text style={{ color: '#fff' }}>{debugMsg}</Text>
+                </View>
+            )}
+
             <View style={styles.header}>
                 <Text style={styles.title}>HarvestRPG</Text>
             </View>
@@ -654,3 +660,17 @@ const styles = StyleSheet.create({
     xpLevel: { color: '#f4e9c1', fontWeight: '700' },
     xpText: { color: '#cfe3d2', fontSize: 12 }
 });
+
+// debug toast style
+Object.assign(styles, StyleSheet.create({
+    debugToast: {
+        position: 'absolute',
+        top: 72,
+        left: 16,
+        right: 16,
+        padding: 8,
+        borderRadius: 8,
+        backgroundColor: 'rgba(0,0,0,0.6)',
+        alignItems: 'center'
+    }
+}));
