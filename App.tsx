@@ -68,9 +68,19 @@ function Farm() {
             // Web: use browser Audio API (more reliable for autoplay in web builds)
             if (Platform.OS === 'web') {
                 try {
-                    const src = (asset as any) as string;
-                    const audio = new window.Audio(src);
+                    // Resolve the asset to a URI that the web runtime can load
+                    // @ts-ignore
+                    const mod = Asset.fromModule(asset as any);
+                    try {
+                        await mod.downloadAsync();
+                    } catch (dErr) {
+                        // ignore download errors if already available
+                    }
+                    const src = (mod && (mod as any).uri) || (asset as any);
+                    console.log('web audio src:', src);
+                    const audio = new window.Audio(src as string);
                     audio.volume = 1.0;
+                    audio.muted = false;
                     audio.play().then(() => {
                         setDebugMsg('Chime playing');
                         setTimeout(() => setDebugMsg(null), 1200);
