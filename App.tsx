@@ -78,17 +78,27 @@ function Farm() {
                     }
                     const src = (mod && (mod as any).uri) || (asset as any);
                     console.log('web audio src:', src);
-                    const audio = new window.Audio(src as string);
-                    audio.volume = 1.0;
-                    audio.muted = false;
-                    audio.play().then(() => {
+                    try {
+                        // Try to fetch the asset and play via blob URL — handles Expo's asset endpoint reliably
+                        const res = await fetch(src as string);
+                        if (!res.ok) throw new Error('fetch status ' + res.status);
+                        const blob = await res.blob();
+                        const blobUrl = URL.createObjectURL(blob);
+                        const audio = new window.Audio(blobUrl);
+                        audio.crossOrigin = 'anonymous';
+                        audio.volume = 1.0;
+                        audio.muted = false;
+                        await audio.play();
                         setDebugMsg('Chime playing');
                         setTimeout(() => setDebugMsg(null), 1200);
-                    }).catch((err) => {
-                        console.warn('web audio play failed:', err);
+                        audio.onended = () => {
+                            try { URL.revokeObjectURL(blobUrl); } catch (e) {}
+                        };
+                    } catch (playErr) {
+                        console.warn('web fetch-play failed:', playErr);
                         setDebugMsg('Web audio play failed');
                         setTimeout(() => setDebugMsg(null), 2500);
-                    });
+                    }
                     return;
                 } catch (we) {
                     console.warn('web audio path failed:', we);
